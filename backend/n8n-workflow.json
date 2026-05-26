@@ -1,0 +1,235 @@
+{
+  "name": "Job Intelligence",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "trigger-scrape",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        -704,
+        128
+      ],
+      "id": "10f01078-1eb7-4dc7-bf14-b75723210335",
+      "typeVersion": 1,
+      "webhookId": "367e7363-98b4-4da6-b6b9-2487770044af"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://b1bd-103-152-101-157.ngrok-free.app/api/jobs/scrape",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"categories\": [\"{{ $json.body.category }}\"]\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "name": "Scrape Selected Category",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -496,
+        128
+      ],
+      "id": "eb01bc6a-c12b-4249-97bf-6a6a085caaab",
+      "typeVersion": 4.4
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3058dc25-f215-42c1-b0ba-76548b8d2894",
+              "leftValue": "={{ $json.total_found || $json.saved_to_db || 0 }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "larger"
+              }
+            },
+            {
+              "id": "ffca8e8e-8d94-4fd3-bc44-28702523b332",
+              "leftValue": "={{ $node[\"Scrape Selected Category\"].json[\"total_found\"] }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "name": "Check Jobs Found",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -272,
+        128
+      ],
+      "id": "5dec09e3-374c-4db4-859e-0b23612f64bf",
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "url": "https://b1bd-103-152-101-157.ngrok-free.app/api/analytics/dashboard",
+        "options": {}
+      },
+      "name": "Fetch Analytics",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -48,
+        16
+      ],
+      "id": "1c21afc9-5ef0-48dc-bd10-a155842b03c3",
+      "typeVersion": 4.4
+    },
+    {
+      "parameters": {
+        "fromEmail": "mmoeedrana1@gmail.com",
+        "toEmail": "mmoeedrana21@gmail.com",
+        "subject": "🚀 Daily Job Market Report",
+        "html": "=<h3>Job Market Intelligence Report</h3><p>{{ $node[\"Generate Insights\"].json.emailText }}</p>",
+        "options": {}
+      },
+      "name": "Send Smart Email",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [
+        640,
+        16
+      ],
+      "id": "3e80d7f6-1f7e-4a0a-91a1-c34b6adc8bb6",
+      "typeVersion": 2.1,
+      "webhookId": "678332e5-76a4-41f2-b65f-2f8a213c1c12",
+      "credentials": {
+        "smtp": {
+          "id": "aXMxSTfHOCj8XVp5",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "mmoeedrana1@gmail.com",
+        "toEmail": "mmoeedrana21@gmail.com",
+        "subject": "⚠️ No Jobs Found",
+        "options": {}
+      },
+      "name": "No Jobs Email",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [
+        -48,
+        240
+      ],
+      "id": "f5e0442d-3ab3-47d2-a976-5ed7ac534f44",
+      "typeVersion": 2.1,
+      "webhookId": "00828690-94a9-4994-a90a-508e39915855",
+      "credentials": {
+        "smtp": {
+          "id": "aXMxSTfHOCj8XVp5",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = items[0].json;\nconst topCategory = data.top_categories?.[0]?.name || \"N/A\";\nconst topCity = data.city_trends?.[0]?.city || \"N/A\";\nconst totalJobs = data.total_jobs || 0;\n\nreturn [{ json: { emailText: `🚀 Job Market Intelligence Report\\n\\n📊 Total Jobs: ${totalJobs}\\n🔥 Top Category: ${topCategory}\\n📍 Top City: ${topCity}\\n\\n💡 Insight: Focus on ${topCategory} skills.` } }];"
+      },
+      "name": "Generate Insights",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        384,
+        16
+      ],
+      "id": "3a56c414-66be-40d4-ac6f-439d1b4e9f8b",
+      "typeVersion": 2
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Scrape Selected Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Selected Category": {
+      "main": [
+        [
+          {
+            "node": "Check Jobs Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Jobs Found": {
+      "main": [
+        [
+          {
+            "node": "Fetch Analytics",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Jobs Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Analytics": {
+      "main": [
+        [
+          {
+            "node": "Generate Insights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Insights": {
+      "main": [
+        [
+          {
+            "node": "Send Smart Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "62f79780-991d-4257-a47e-d04292e66c0e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a153d8e59f57a07ca5b9d92ccc8a688e005454871720d59704934dda7d896325"
+  },
+  "id": "N7Nn2tqgcUPapW1v",
+  "tags": []
+}
