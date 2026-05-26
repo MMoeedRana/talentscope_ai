@@ -1,0 +1,8 @@
+# Root levels settings
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Ignore deep environment caches if any
+*.log
